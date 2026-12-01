@@ -1,35 +1,18 @@
+from std.collections import Counter
+from std.collections.counter import CountTuple
+
+def get_total(counts: Span[CountTuple[Int], origin=_]) -> Int:
+    var total: Int = 1
+    for pair in counts:
+        total *= pair._value
+    return total
+
 def main() raises:
-
     var data: String
-
     with open("day_1.txt", "r") as f:
         data = f.read()
-
     var ids = [Int(i) for i in data.split("\n")]
-    
-    var counts = Dict[Int, Int](capacity=len(ids))
-
-    for i in ids:
-        if i not in counts:
-            counts[i] = 1
-        else:
-            counts[i] += 1
-
-    var pairs: List[Tuple[Int, Int]] = [(item.key, item.value) for item in counts.items()]
-
-    sort(
-        pairs,
-        lambda (a: Tuple[Int, Int], b: Tuple[Int, Int]) -> Bool: a[1] > b[1],
-    )
-
-    var total_part_1: Int = 1
-    var total_part_2: Int = 1
-
-    for i, _ in pairs[:3]:
-        total_part_1 *= i
-    
-    for i, _ in pairs[len(pairs) - 3:]:
-        total_part_2 *= i
-
-    print("Part 1:", total_part_1)
-    print("Part 2:", total_part_2)
+    var counts = Counter(ids)
+    var sorted_counts = counts.most_common(len(counts))
+    print("Part 1:", get_total(sorted_counts[:3]))
+    print("Part 2:", get_total(sorted_counts[len(sorted_counts) - 3:]))
