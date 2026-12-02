@@ -4,6 +4,7 @@ platforms = ['linux-64']
 
 [tasks]
 day_1 = "pixi run mojo run day_1.mojo"
+day_2 = "pixi run mojo run day_2.mojo"
 
 [dependencies]
 mojo = "==1.2.0"
