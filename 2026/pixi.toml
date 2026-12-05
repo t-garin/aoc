@@ -6,6 +6,9 @@ platforms = ['linux-64']
 day_1 = "pixi run mojo run day_1.mojo"
 day_2 = "pixi run mojo run day_2.mojo"
 day_3 = "pixi run mojo run day_3.mojo"
+day_4 = "pixi run mojo run day_4.mojo"
+day_5 = "pixi run mojo run day_5.mojo"
 
 [dependencies]
 mojo = "==1.2.0"
+max = ">=26.7.0,<27"
