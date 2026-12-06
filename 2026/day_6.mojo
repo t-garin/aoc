@@ -1,16 +1,14 @@
 from std.collections import Set
+from std.python import Python, PythonObject
 
 struct Graph(Copyable):
     var edges: List[List[Int]]
-    var coords: List[Optional[Tuple[Int, Int]]]
 
     def __init__(out self):
         self.edges = List[List[Int]]()
-        self.coords = List[Optional[Tuple[Int, Int]]]()
     
     def __init__(out self, *, copy: Self):
         self.edges = copy.edges.copy()
-        self.coords = copy.coords.copy()
 
     def add_edge(mut self, a: Int, b: Int):
         while len(self.edges) <= a:
@@ -19,12 +17,6 @@ struct Graph(Copyable):
             self.edges.append(List[Int]())
         self.edges[a].append(b)
         self.edges[b].append(a)
-
-    def add_coord(mut self, i: Int, coord: Tuple[Int, Int]):
-        # coord has the same length as edges
-        while len(self.coords) < len(self.edges):
-            self.coords.append(Optional[Tuple[Int, Int]]())
-        self.coords[i] = coord
 
     def remove_outer_nodes(mut self):
         var maximum_edges = 0
@@ -46,18 +38,20 @@ struct Graph(Copyable):
                 if edge not in edges_to_drop
             ]    
 
-    def infer_coords_from_neighbours(mut self):
-        var all_neighs_have_coord: Bool
+    def to_networkx(self) raises -> PythonObject:
+        var nx = Python.import_module("networkx")
+        var g = nx.Graph()
         for i in range(len(self.edges)):
-            all_neighs_have_coord = True
-            if len(self.edges[i]) == 0:
-                continue
-            for neigh in self.edges[i]:
-                if not self.coords[neigh]:
-                    all_neighs_have_coord = False
-            if all_neighs_have_coord:
-                print(i, self.edges[i])
-            # seems like its not going to work ...
+            g.add_node(i)
+            for neighbor in self.edges[i]:
+                g.add_edge(i, neighbor)
+        return g^
+
+    def dijkstra_path_length(self, start: Int, end: Int) raises -> Int:
+        var nx = Python.import_module("networkx")
+        var distance = nx.dijkstra_path_length(self.to_networkx(), start, end)
+        return Int(py=distance)
+
 
 def part_1(var graph: Graph) raises:    
     for _ in range(19):
@@ -68,12 +62,13 @@ def part_1(var graph: Graph) raises:
             print(i, graph.edges[i], len(graph.edges[i]))
 
 def part_2(var graph: Graph) raises:
-    graph.add_coord(1, (47, 30))
-    graph.add_coord(2, (29, 59))
-    graph.add_coord(3, (56, 35))
+    # graph.add_coord(1, (47, 30))
+    # graph.add_coord(2, (29, 59))
+    # graph.add_coord(3, (56, 35))
     
-    for _ in range(1):
-        graph.infer_coords_from_neighbours()
+    print(graph.dijkstra_path_length(1, 2026))
+    print(graph.dijkstra_path_length(2, 2026))
+    print(graph.dijkstra_path_length(3, 2026))
 
 def main() raises:
 
@@ -91,7 +86,10 @@ def main() raises:
             graph.add_edge(Int(inp), Int(o))
 
     # not clean because of hardcoded 19
+    print("Part 1:")
     part_1(graph.copy())
+
+    print("Part 2:")
     part_2(graph.copy())
 
         
