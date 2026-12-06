@@ -62,14 +62,45 @@ def part_1(var graph: Graph) raises:
             print(i, graph.edges[i], len(graph.edges[i]))
 
 def part_2(var graph: Graph) raises:
-    # graph.add_coord(1, (47, 30))
-    # graph.add_coord(2, (29, 59))
-    # graph.add_coord(3, (56, 35))
+    # https://en.wikipedia.org/wiki/Taxicab_geometry
+    # Since the graph is not weighted
+    # and nodes belong on a regular grid
+    # graph distance between nodes is also
+    # a geographic distance (Manhattan). 
+    # Then, we can use a Djikstra to find 
+    # the distance, and then a trilateration
+    # to find the point !! 
+    # So proud of this one,
     
-    print(graph.dijkstra_path_length(1, 2026))
-    print(graph.dijkstra_path_length(2, 2026))
-    print(graph.dijkstra_path_length(3, 2026))
+    def taxicab_distance(x1: Int, y1: Int, x2: Int, y2: Int) -> Int:
+        return abs(x1 - x2) + abs(y1 - y2)
+    
+    var d1 = graph.dijkstra_path_length(1, 2026)
+    var d2 = graph.dijkstra_path_length(2, 2026)
+    var d3 = graph.dijkstra_path_length(3, 2026)
 
+    var x1 = 47
+    var y1 = 30
+    var x2 = 29
+    var y2 = 59
+    var x3 = 56
+    var y3 = 35
+
+    var x_lo = max(x1 - d1, max(x2 - d2, x3 - d3))
+    var x_hi = min(x1 + d1, min(x2 + d2, x3 + d3))
+    var y_lo = max(y1 - d1, max(y2 - d2, y3 - d3))
+    var y_hi = min(y1 + d1, min(y2 + d2, y3 + d3))
+    
+    for x in range(x_lo, x_hi + 1):
+        for y in range(y_lo, y_hi + 1):
+            if taxicab_distance(x, y, x1, y1) != d1:
+                continue
+            if taxicab_distance(x, y, x2, y2) != d2:
+                continue
+            if taxicab_distance(x, y, x3, y3) != d3:
+                continue
+            print("candidate:", x, y)
+    
 def main() raises:
 
     var data: String
@@ -89,7 +120,6 @@ def main() raises:
     print("Part 1:")
     part_1(graph.copy())
 
+    # not clean because it gives 4 candidates
     print("Part 2:")
-    part_2(graph.copy())
-
-        
+    part_2(graph.copy())  
